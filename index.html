@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Event Reminders – Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7fd;--card:#fff;--text:#14213d;--muted:#52628a;--line:#dbe3f4;--brand:#1e40af;--brand-ink:#fff;
+      --soft:#e6edfb;--ok:#15803d;--warn:#b45309;--crit:#b91c1c;--code:#edf2fc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1632;--card:#102148;--text:#e8eefc;--muted:#a3b4dc;--line:#23386b;--brand:#6fa8ff;--brand-ink:#08122b;
+        --soft:#15295a;--ok:#5fd68a;--warn:#f0c070;--crit:#ff9a9a;--code:#0b1a3d}}
+:root[data-theme="dark"]{--bg:#0a1632;--card:#102148;--text:#e8eefc;--muted:#a3b4dc;--line:#23386b;--brand:#6fa8ff;--brand-ink:#08122b;
+        --soft:#15295a;--ok:#5fd68a;--warn:#f0c070;--crit:#ff9a9a;--code:#0b1a3d}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 "Sarabun",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0;gap:12px;flex-wrap:wrap}
+nav .brand{font-weight:700;font-size:18px;color:var(--text);text-decoration:none}
+nav .links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+nav .links a{color:var(--muted);text-decoration:none;font-size:14.5px} nav .links a:hover{color:var(--brand)}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--card)}
+.lang button{border:0;background:transparent;color:var(--muted);padding:4px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.lang button.on{background:var(--brand);color:var(--brand-ink)}
+.btn{display:inline-block;padding:12px 22px;border-radius:10px;background:var(--brand);color:var(--brand-ink);
+     font-weight:600;text-decoration:none;border:1px solid var(--brand)}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+.hero{padding:44px 0 36px;text-align:center}
+.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.25;margin:0 0 14px}
+.hero p{max-width:640px;margin:0 auto 24px;color:var(--muted);font-size:18px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+section{padding:32px 0} h2{font-size:25px;margin:0 0 6px;line-height:1.3} .sub{color:var(--muted);margin:0 0 20px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{margin:6px 0 4px;font-size:17px} .card p{margin:0;color:var(--muted);font-size:15px}
+.ico{font-size:26px}
+a.role{display:block;text-decoration:none;color:inherit;transition:transform .15s,border-color .15s}
+a.role:hover{transform:translateY(-2px);border-color:var(--brand)}
+.go{display:inline-block;margin-top:10px;color:var(--brand);font-weight:600;font-size:14.5px}
+.tl{display:flex;overflow-x:auto;padding:8px 0 4px}
+.tl div{flex:1;min-width:104px;text-align:center;position:relative;padding-top:26px;font-size:13.5px;color:var(--muted)}
+.tl div::before{content:"";position:absolute;top:8px;left:0;right:0;height:2px;background:var(--line)}
+.tl div::after{content:"";position:absolute;top:2px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--brand)}
+.tl .event::after{background:var(--ok);width:18px;height:18px;margin-left:-9px;top:0}
+.tl b{display:block;color:var(--text);font-size:14px}
+.sev{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:14px}
+.pill{padding:3px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
+.pill.i{color:var(--brand)} .pill.w{color:var(--warn)} .pill.c{color:var(--crit)}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+ol.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 58px;position:relative}
+ol.steps li::before{content:counter(s);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:50%;
+     background:var(--soft);color:var(--brand);font-weight:700;display:grid;place-items:center}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}
+code{background:var(--code);padding:1px 6px;border-radius:6px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:10px 0}
+.band{text-align:center;background:var(--soft);border-radius:18px;padding:34px 20px;margin:24px 0}
+footer{padding:26px 0 40px;color:var(--muted);font-size:13.5px;text-align:center}
+/* manual */
+.manual{display:grid;grid-template-columns:230px 1fr;gap:28px;align-items:start}
+@media(max-width:800px){.manual{grid-template-columns:1fr}}
+.toc{position:sticky;top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14.5px}
+@media(max-width:800px){.toc{position:static}}
+.toc b{display:block;margin-bottom:6px} .toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 0} .toc a:hover{color:var(--brand)}
+.doc section{padding:0 0 26px;border-bottom:1px solid var(--line);margin-bottom:26px;scroll-margin-top:12px}
+.doc section:last-child{border-bottom:0}
+.doc h2{font-size:22px} .doc ul,.doc ol{padding-left:22px;margin:8px 0}
+.tbl{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:14.5px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.note{background:var(--soft);border-left:4px solid var(--brand);border-radius:8px;padding:10px 14px;margin:12px 0}
+
+#view-dashboard *{box-sizing:border-box}#view-dashboard body{margin:0;font:15px/1.55 "Sarabun",system-ui,sans-serif;background:var(--bg);color:var(--text)}#view-dashboard header,#view-dashboard main{max-width:1000px;margin:0 auto;padding:16px}#view-dashboard .top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}#view-dashboard .top a{color:var(--muted);text-decoration:none;margin-right:14px;font-size:14px}#view-dashboard .top a:hover{color:var(--accent)}#view-dashboard h1{font-size:20px;margin:6px 0 2px}#view-dashboard .muted{color:var(--muted);font-size:13px}#view-dashboard .bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#view-dashboard select,#view-dashboard input,#view-dashboard button{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text)}#view-dashboard button{cursor:pointer}#view-dashboard button.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}#view-dashboard .lang{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}#view-dashboard .lang button{border:0;border-radius:0;padding:3px 12px;font-size:13px;font-weight:600;background:transparent;color:var(--muted)}#view-dashboard .lang button.on{background:var(--accent);color:var(--ink)}#view-dashboard .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}#view-dashboard table{border-collapse:collapse;width:100%;min-width:640px}#view-dashboard th,#view-dashboard td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}#view-dashboard th{font-size:12px;text-transform:uppercase;color:var(--muted)}#view-dashboard tr:last-child td{border-bottom:0}#view-dashboard .badge{font-size:12px;font-weight:600;text-transform:uppercase}#view-dashboard .info{color:var(--info)}#view-dashboard .warning{color:var(--warning)}#view-dashboard .critical{color:var(--critical)}#view-dashboard #msg{margin:8px 0;min-height:20px}
+
+
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+.view[hidden]{display:none}
+#view-dashboard{--accent:var(--brand);--ink:var(--brand-ink);--info:var(--brand);--warning:var(--warn);--critical:var(--crit)}
+.proto{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--soft);border-bottom:1px solid var(--line);
+  padding:8px 16px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+.proto button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:99px;padding:3px 14px;cursor:pointer}
+.proto button.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--soft);z-index:60}
+
+</style>
+</head>
+<body data-page="home">
+<div class="proto"><span>🧪 Prototype · sample data</span>
+  <button data-v="home" class="on">Home</button><button data-v="manual">User Manual</button><button data-v="dashboard">Dashboard</button></div>
+<div class="view" id="view-home"><div class="wrap">
+  <nav><a class="brand" href="./">🗓️ Event Reminders</a>
+    <div class="links">
+      <a href="#who" data-i="nav_who">Who it’s for</a><a href="#what" data-i="nav_what">What it does</a>
+      <a href="#start" data-i="nav_start">Get started</a><a href="manual.html" data-i="nav_manual">User Manual</a>
+      <span class="lang"><button data-l="th">TH</button><button data-l="en">EN</button></span>
+    </div></nav>
+
+  <header class="hero">
+    <h1 data-i="h_title">The right reminder,<br>to the right person, on time.</h1>
+    <p data-i="h_sub">Plan events, watch costs, track budgets and keep stock healthy.</p>
+    <div class="cta"><a class="btn" href="/dashboard/" data-i="cta_open">Open dashboard</a>
+      <a class="btn ghost" href="#who" data-i="cta_role">Choose your role</a>
+      <a class="btn ghost" href="manual.html" data-i="cta_manual">Read the user manual</a></div>
+  </header>
+
+  <section id="who">
+    <h2 data-i="who_h">Start from your role</h2><p class="sub" data-i="who_sub"></p>
+    <div class="grid">
+      <a class="card role" href="/dashboard/?role=frontend_dev&audience=advisor"><div class="ico">🧭</div><h3 data-i="r_adv">Advisor</h3><p data-i="r_adv_d"></p><span class="go" data-i="go_rem"></span></a>
+      <a class="card role" href="/dashboard/?role=frontend_dev&audience=executive"><div class="ico">📊</div><h3 data-i="r_exe">Executive</h3><p data-i="r_exe_d"></p><span class="go" data-i="go_rem"></span></a>
+      <a class="card role" href="/dashboard/?role=frontend_dev&audience=md"><div class="ico">🏛️</div><h3 data-i="r_md">Managing Director</h3><p data-i="r_md_d"></p><span class="go" data-i="go_rem"></span></a>
+    </div>
+    <p class="sub" style="margin-top:22px" data-i="mon">Monitoring the system?</p>
+    <div class="grid">
+      <a class="card role" href="/dashboard/?role=backend_dev"><div class="ico">⚙️</div><h3 data-i="r_be">Backend developer</h3><p data-i="r_be_d"></p><span class="go" data-i="go_open"></span></a>
+      <a class="card role" href="/dashboard/?role=frontend_dev"><div class="ico">🎨</div><h3 data-i="r_fe">Frontend developer</h3><p data-i="r_fe_d"></p><span class="go" data-i="go_open"></span></a>
+      <a class="card role" href="/dashboard/?role=it_audit&view=audit"><div class="ico">🔍</div><h3 data-i="r_au">IT audit</h3><p data-i="r_au_d"></p><span class="go" data-i="go_audit"></span></a>
+    </div>
+  </section>
+
+  <section id="what">
+    <h2 data-i="what_h">What gets reminded</h2><p class="sub" data-i="what_sub"></p>
+    <div class="grid">
+      <div class="card"><div class="ico">📅</div><h3 data-i="f1_t"></h3><p data-i="f1_d"></p></div>
+      <div class="card"><div class="ico">🔁</div><h3 data-i="f2_t"></h3><p data-i="f2_d"></p></div>
+      <div class="card"><div class="ico">💰</div><h3 data-i="f3_t"></h3><p data-i="f3_d"></p></div>
+      <div class="card"><div class="ico">🧾</div><h3 data-i="f4_t"></h3><p data-i="f4_d"></p></div>
+      <div class="card"><div class="ico">📦</div><h3 data-i="f5_t"></h3><p data-i="f5_d"></p></div>
+    </div>
+    <h3 style="margin-top:28px" data-i="tl_h">How an event is followed</h3>
+    <div class="tl">
+      <div><b>T-30</b><span data-i="tl_kick"></span></div><div><b>T-14</b><span data-i="tl_run"></span></div>
+      <div><b>T-7</b><span data-i="tl_bs"></span></div><div><b>T-1</b><span data-i="tl_go"></span></div>
+      <div class="event"><b data-i="tl_day">Event day</b>🎉</div>
+      <div><b>T+1</b><span data-i="tl_fb"></span></div><div><b>T+7</b><span data-i="tl_rec"></span></div>
+    </div>
+    <div class="sev"><span class="pill i" data-i="sev_i"></span><span class="pill w" data-i="sev_w"></span><span class="pill c" data-i="sev_c"></span></div>
+  </section>
+
+  <section id="start">
+    <h2 data-i="start_h">Get started in 4 steps</h2><p class="sub" data-i="start_sub"></p>
+    <ol class="steps">
+      <li><span data-i="s1"></span><pre>pip install -r requirements.txt
+uvicorn app.main:app</pre></li>
+      <li data-i="s2"></li><li data-i="s3"></li><li data-i="s4"></li>
+    </ol>
+    <p class="sub" style="margin-top:14px"><span data-i="s_more"></span> <a href="manual.html" data-i="s_more_link"></a></p>
+  </section>
+
+  <div class="band"><h2 data-i="band_h">Ready to see your reminders?</h2><p class="sub" data-i="band_sub"></p>
+    <a class="btn" href="/dashboard/" data-i="cta_open">Open dashboard</a></div>
+  <footer data-i="foot"></footer>
+</div>
+</div>
+<div class="view" id="view-manual" hidden><div class="wrap">
+  <nav><a class="brand" href="./">🗓️ Event Reminders</a>
+    <div class="links"><a href="./" data-i="nav_home">Home</a><a href="/dashboard/" data-i="nav_dash">Dashboard</a>
+      <span class="lang"><button data-l="th">TH</button><button data-l="en">EN</button></span></div></nav>
+  <header style="padding:22px 0 18px"><h1 style="margin:0" data-i="m_h">User Manual</h1><p class="sub" data-i="m_intro"></p></header>
+
+  <div class="manual">
+    <aside class="toc"><b data-i="toc">Contents</b>
+      <a href="#s1" data-i="c1"></a><a href="#s2" data-i="c2"></a><a href="#s3" data-i="c3"></a><a href="#s4" data-i="c4"></a>
+      <a href="#s5" data-i="c5"></a><a href="#s6" data-i="c6"></a><a href="#s7" data-i="c7"></a><a href="#s8" data-i="c8"></a>
+      <a href="#s9" data-i="c9"></a><a href="#s10" data-i="c10"></a></aside>
+
+    <article class="doc">
+      <section id="s1"><h2 data-i="c1"></h2><p data-i="m1_p"></p></section>
+
+      <section id="s2"><h2 data-i="c2"></h2><p data-i="m2_p"></p>
+<pre>pip install -r requirements.txt
+uvicorn app.main:app</pre><p data-i="m2_p2"></p></section>
+
+      <section id="s3"><h2 data-i="c3"></h2><ol><li data-i="m3_l1"></li><li data-i="m3_l2"></li><li data-i="m3_l3"></li></ol></section>
+
+      <section id="s4"><h2 data-i="c4"></h2><p data-i="m4_p"></p><div class="tbl" data-i="m4_tbl"></div><p data-i="m4_p2"></p></section>
+
+      <section id="s5"><h2 data-i="c5"></h2><p data-i="m5_p"></p>
+        <ol><li data-i="m5_l1"></li><li data-i="m5_l2"></li><li data-i="m5_l3"></li></ol>
+        <p data-i="m5_p2"></p>
+<pre>curl -X POST http://localhost:8000/events \
+  -H "X-Role: frontend_dev" -H "Content-Type: application/json" \
+  -d '{"name":"Annual Gala","event_date":"2026-12-20","budget":500000,"forecast_cost":430000}'
+
+curl -X POST http://localhost:8000/stock \
+  -H "X-Role: frontend_dev" -H "Content-Type: application/json" \
+  -d '{"item":"Chairs","qty":20,"min_qty":50}'</pre>
+        <div class="note" data-i="m5_note"></div></section>
+
+      <section id="s6"><h2 data-i="c6"></h2><p data-i="m6_p"></p><div class="tbl" data-i="m6_tbl"></div><p data-i="m6_p2"></p></section>
+
+      <section id="s7"><h2 data-i="c7"></h2><div class="tbl" data-i="m7_tbl"></div><div class="note" data-i="m7_note"></div></section>
+
+      <section id="s8"><h2 data-i="c8"></h2><p data-i="m8_p"></p>
+<pre>curl -X POST http://localhost:8000/jobs/run -H "X-Role: backend_dev"</pre><p data-i="m8_p2"></p></section>
+
+      <section id="s9"><h2 data-i="c9"></h2><p data-i="m9_p"></p>
+<pre>NOTIFY_WEBHOOK_URL="https://hooks.slack.com/services/XXX" uvicorn app.main:app</pre><p data-i="m9_p2"></p></section>
+
+      <section id="s10"><h2 data-i="c10"></h2><div class="tbl" data-i="m10_tbl"></div></section>
+      <p><a class="btn ghost" href="./" data-i="back">← Back to home</a></p>
+    </article>
+  </div>
+</div>
+</div>
+<div class="view" id="view-dashboard" hidden>
+<header>
+  <div class="top"><div><a href="/" id="lHome">Home</a><a href="/manual.html" id="lMan">User Manual</a></div>
+    <span class="lang"><button data-l="th">TH</button><button data-l="en">EN</button></span></div>
+  <h1 id="tTitle">Event Reminders Dashboard</h1>
+  <div class="muted" id="tSub"></div>
+  <div class="bar">
+    <select id="role"><option value="frontend_dev">frontend_dev</option><option value="backend_dev">backend_dev</option><option value="it_audit">it_audit</option></select>
+    <button id="refresh"></button><button id="run"></button><button id="audit"></button>
+  </div>
+  <div class="bar" id="tabs"></div>
+  <div id="msg" class="muted"></div>
+</header>
+<main><div class="card"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div></main>
+</div>
+<script>
+const _today=new Date(); const iso=(d)=>{const x=new Date(_today);x.setDate(x.getDate()+d);return x.toISOString().slice(0,19)};
+const MOCK_REM=[
+ {id:1,category:"stock",severity:"critical",message:"Stock OUT: Event chairs (0 left, min 50)",audience:"advisor,executive,md",due_at:iso(0),sent_at:null},
+ {id:2,category:"cost_forecast",severity:"critical",message:"[Annual Gala] Forecast 540,000 exceeds budget 500,000 (108%)",audience:"executive,md",due_at:iso(0),sent_at:iso(0)},
+ {id:3,category:"pre_event",severity:"info",message:"[Annual Gala] T-7d: Final budget check and stock/equipment readiness",audience:"advisor,executive",due_at:iso(0),sent_at:iso(0)},
+ {id:4,category:"budget_summary",severity:"info",message:"Weekly budget summary: 4 events | budget 1,850,000 | forecast 1,720,000 | actual 610,000 | variance 130,000",audience:"executive,md",due_at:iso(-1),sent_at:iso(-1)},
+ {id:5,category:"stock",severity:"warning",message:"Stock low: Name badges (35 left, min 40)",audience:"advisor,executive",due_at:iso(-1),sent_at:iso(-1)},
+ {id:6,category:"cost_forecast",severity:"warning",message:"[Client Summit] Forecast at 93% of budget",audience:"executive",due_at:iso(-2),sent_at:iso(-2)},
+ {id:7,category:"post_event",severity:"info",message:"[Partner Dinner] T+7d: Reconcile actual cost vs budget; close event",audience:"advisor,executive",due_at:iso(-3),sent_at:iso(-3)},
+ {id:8,category:"pre_event",severity:"info",message:"[Year-End Party] T-14d: Confirm run-of-show, catering and AV; lock headcount",audience:"advisor",due_at:iso(-4),sent_at:iso(-4)}];
+const MOCK_AUD=[
+ {ts:iso(0),actor_role:"system",action:"dispatch",detail:"3/3 sent"},
+ {ts:iso(0),actor_role:"backend_dev",action:"add_stock",detail:"Event chairs"},
+ {ts:iso(-1),actor_role:"frontend_dev",action:"add_event",detail:"Annual Gala"},
+ {ts:iso(-1),actor_role:"system",action:"dispatch",detail:"2/2 sent"},
+ {ts:iso(-3),actor_role:"system",action:"notify_failed",detail:"9: webhook timeout"}];
+</script>
+<script>/* Shared Thai/English engine. Language is remembered in localStorage ("lang") and shared with the dashboard. */
+const I18N = {
+en: {
+ t_home:"Event Reminders – never miss a deadline, budget or stock level", t_manual:"User Manual – Event Reminders",
+ nav_who:"Who it’s for", nav_what:"What it does", nav_start:"Get started", nav_manual:"User Manual", nav_home:"Home", nav_dash:"Dashboard",
+ h_title:"The right reminder,<br>to the right person, on time.",
+ h_sub:"Plan events, watch costs, track budgets and keep stock healthy. Advisors, executives and the MD each see only what matters to them.",
+ cta_open:"Open dashboard", cta_role:"Choose your role", cta_manual:"Read the user manual",
+ who_h:"Start from your role", who_sub:"Pick who you are. The dashboard opens already filtered for you.",
+ r_adv:"Advisor", r_adv_d:"Event checklists, pre- and post-event tasks and stock alerts.",
+ r_exe:"Executive", r_exe_d:"Cost forecast warnings, weekly budget summary and stock risks.",
+ r_md:"Managing Director", r_md_d:"Only the critical items: over-budget events, stock-outs and go/no-go.",
+ go_rem:"View my reminders →", mon:"Monitoring the system?",
+ r_be:"Backend developer", r_be_d:"Health status and run the reminder job on demand.",
+ r_fe:"Frontend developer", r_fe_d:"The live reminder feed used to build dashboards.",
+ r_au:"IT audit", r_au_d:"A full log of every action and delivery.", go_open:"Open →", go_audit:"Open audit log →",
+ what_h:"What gets reminded", what_sub:"Five areas, all automatic, checked every morning at 08:00.",
+ f1_t:"Upcoming event planning", f1_d:"Checklists at 30, 14, 7 and 1 day before the event.",
+ f2_t:"Pre &amp; post event", f2_d:"Readiness checks before; feedback, invoices and reconciliation after.",
+ f3_t:"Cost forecast", f3_d:"Warning at 90% of budget, critical alert when the forecast goes over.",
+ f4_t:"Budget summary", f4_d:"A weekly Monday snapshot: budget, forecast, actual, variance.",
+ f5_t:"Stock management", f5_d:"Low-stock warnings and a critical alert when an item runs out.",
+ tl_h:"How an event is followed", tl_kick:"Kick-off", tl_run:"Run-of-show", tl_bs:"Budget &amp; stock", tl_go:"Go / no-go",
+ tl_day:"Event day", tl_fb:"Feedback", tl_rec:"Reconcile",
+ sev_i:"● Info", sev_w:"● Warning", sev_c:"● Critical – reaches the MD",
+ start_h:"Get started in 4 steps", start_sub:"No technical background needed for steps 2–4.",
+ s1:"<b>Install and start the service</b> (one time, by your developer)",
+ s2:"<b>Add your event</b> with its date, budget and forecast cost.",
+ s3:"<b>Add your stock items</b> with the minimum level you want to keep.",
+ s4:"<b>Open the dashboard</b> and choose your role. Reminders appear on schedule, or press “Run job” to see them now.",
+ s_more:"Need step-by-step help with screenshots-free instructions? See the", s_more_link:"User Manual",
+ band_h:"Ready to see your reminders?", band_sub:"It takes less than a minute.",
+ foot:"Event Reminders · Notifications can also go to Slack or Teams via webhook.",
+ /* manual */
+ m_h:"User Manual", m_intro:"Everything you need to set up and use Event Reminders. Choose a topic on the left.", toc:"Contents",
+ c1:"1. What is this tool?", c2:"2. Quick start", c3:"3. Open the dashboard", c4:"4. Read your reminders",
+ c5:"5. Add events and stock", c6:"6. Reminder schedule", c7:"7. Who can do what", c8:"8. Run and schedule jobs",
+ c9:"9. Slack / Teams delivery", c10:"10. Troubleshooting",
+ m1_p:"Event Reminders checks your events, costs, budgets and stock every morning and creates reminders. Each reminder is addressed to the people who need it: <b>Advisor</b>, <b>Executive</b> or <b>MD</b>. Developers and IT audit can monitor the system.",
+ m2_p:"Your developer installs the service once (Python 3.10 or later):",
+ m2_p2:"Then open <code>http://localhost:8000/</code> in your browser. To keep it running on a server, ask your developer to run it as a service.",
+ m3_l1:"Go to the landing page and click your role, or open <code>/dashboard/</code> directly.",
+ m3_l2:"In the dashboard, check the <b>role</b> drop-down at the top (Advisor, Executive and MD users should use <code>frontend_dev</code> to view the feed).",
+ m3_l3:"Use the language switch (TH | EN) at the top right. The choice is remembered.",
+ m4_p:"The dashboard shows one row per reminder:",
+ m4_tbl:"<table><thead><tr><th>Column</th><th>Meaning</th></tr></thead><tbody><tr><td>Due</td><td>When the reminder was created or is due.</td></tr><tr><td>Severity</td><td><b>Info</b> = routine task, <b>Warning</b> = needs attention soon, <b>Critical</b> = act now (also sent to the MD).</td></tr><tr><td>Category</td><td>Pre-event, post-event, cost forecast, budget summary or stock.</td></tr><tr><td>Audience</td><td>Who the reminder is for.</td></tr><tr><td>Sent</td><td>✓ once it has been delivered.</td></tr></tbody></table>",
+ m4_p2:"Use the tabs <b>All / Advisor / Executive / MD</b> to see only the reminders for one group, and <b>Refresh</b> to reload.",
+ m5_p:"The easiest way is the built-in form page at <code>http://localhost:8000/docs</code>:",
+ m5_l1:"Open <b>POST /events</b> (or <b>POST /stock</b>) and click “Try it out”.",
+ m5_l2:"Fill in <code>X-Role</code> with <code>frontend_dev</code> or <code>backend_dev</code>.",
+ m5_l3:"Enter the details in the body and click “Execute”. A response containing an <code>id</code> means it was saved.",
+ m5_p2:"Developers can also use the command line:",
+ m5_note:"<b>Tip:</b> keep <code>forecast_cost</code> up to date. Cost warnings are calculated from it. Dates use the format <code>YYYY-MM-DD</code>.",
+ m6_p:"Reminders are generated automatically every day at 08:00 (Bangkok time).",
+ m6_tbl:"<table><thead><tr><th>Type</th><th>When</th><th>Goes to</th></tr></thead><tbody><tr><td>Event planning</td><td>30, 14, 7, 1 days before</td><td>Advisor → + Executive (7 d) → + MD (1 d)</td></tr><tr><td>Post-event</td><td>1 and 7 days after</td><td>Advisor; Executive at 7 d</td></tr><tr><td>Cost forecast</td><td>Forecast ≥ 90% of budget (warning), &gt; 100% (critical)</td><td>Executive; + MD if critical</td></tr><tr><td>Budget summary</td><td>Every Monday</td><td>Executive, MD</td></tr><tr><td>Stock</td><td>Quantity ≤ minimum (warning), = 0 (critical)</td><td>Advisor, Executive; + MD if out</td></tr></tbody></table>",
+ m6_p2:"The same reminder is never created twice for the same trigger.",
+ m7_tbl:"<table><thead><tr><th>Role</th><th>View feed</th><th>Add data</th><th>Run job</th><th>Health</th><th>Audit log</th></tr></thead><tbody><tr><td>frontend_dev</td><td>✓</td><td>✓</td><td>–</td><td>–</td><td>–</td></tr><tr><td>backend_dev</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>–</td></tr><tr><td>it_audit</td><td>✓</td><td>–</td><td>–</td><td>✓</td><td>✓</td></tr></tbody></table>",
+ m7_note:"<b>Important:</b> roles are chosen with a header in this demo version. Before real use, ask your developer to connect company login (SSO).",
+ m8_p:"To create and send reminders immediately, choose <code>backend_dev</code> and click <b>Run job</b>, or run:",
+ m8_p2:"Every run and delivery is written to the audit log (role <code>it_audit</code>, button <b>Audit log</b>).",
+ m9_p:"To also receive reminders in Slack or Teams, create an incoming webhook in that app and start the service with:",
+ m9_p2:"If a delivery fails, the reminder stays unsent and is retried on the next run.",
+ m10_tbl:"<table><thead><tr><th>Problem</th><th>What to do</th></tr></thead><tbody><tr><td>“403 role … not allowed”</td><td>Your selected role cannot do that action. See section 7 and change the role.</td></tr><tr><td>The list is empty</td><td>No event, budget or stock rule has triggered yet. Add data (section 5), then press <b>Run job</b> as backend_dev.</td></tr><tr><td>“Error: Failed to fetch”</td><td>The service is not running, (production version).</td></tr><tr><td>No Slack / Teams messages</td><td>Check the webhook address, then look at the Audit log for “notify_failed”.</td></tr><tr><td>Reminder messages are in English</td><td>The text of each reminder is produced by the server in English; the screens and manual are bilingual.</td></tr></tbody></table>",
+ back:"← Back to home"
+},
+th: {
+ t_home:"Event Reminders – ไม่พลาดกำหนดการ งบประมาณ และสต็อก", t_manual:"คู่มือการใช้งาน – Event Reminders",
+ nav_who:"เหมาะกับใคร", nav_what:"ทำอะไรได้บ้าง", nav_start:"เริ่มต้นใช้งาน", nav_manual:"คู่มือการใช้งาน", nav_home:"หน้าแรก", nav_dash:"แดชบอร์ด",
+ h_title:"แจ้งเตือนที่ใช่<br>ถึงคนที่ใช่ ตรงเวลา",
+ h_sub:"วางแผนงานอีเวนต์ ติดตามต้นทุน งบประมาณ และสต็อก ที่ปรึกษา ผู้บริหาร และ MD จะเห็นเฉพาะเรื่องที่เกี่ยวข้องกับตนเอง",
+ cta_open:"เปิดแดชบอร์ด", cta_role:"เลือกบทบาทของคุณ", cta_manual:"อ่านคู่มือการใช้งาน",
+ who_h:"เริ่มจากบทบาทของคุณ", who_sub:"เลือกว่าคุณคือใคร แดชบอร์ดจะเปิดขึ้นมาโดยกรองข้อมูลให้พร้อมใช้งาน",
+ r_adv:"ที่ปรึกษา (Advisor)", r_adv_d:"เช็กลิสต์งาน งานก่อนและหลังอีเวนต์ และการแจ้งเตือนสต็อก",
+ r_exe:"ผู้บริหาร (Executive)", r_exe_d:"เตือนประมาณการต้นทุน สรุปงบประมาณรายสัปดาห์ และความเสี่ยงด้านสต็อก",
+ r_md:"กรรมการผู้จัดการ (MD)", r_md_d:"เฉพาะเรื่องสำคัญ: งานที่เกินงบ สต็อกหมด และการตัดสินใจไป/ไม่ไป",
+ go_rem:"ดูการแจ้งเตือนของฉัน →", mon:"ดูแลระบบอยู่ใช่ไหม?",
+ r_be:"นักพัฒนาแบ็กเอนด์", r_be_d:"ดูสถานะระบบ และสั่งรันงานแจ้งเตือนได้ทันที",
+ r_fe:"นักพัฒนาฟรอนต์เอนด์", r_fe_d:"ฟีดการแจ้งเตือนสดสำหรับสร้างหน้าจอแดชบอร์ด",
+ r_au:"ผู้ตรวจสอบไอที (IT Audit)", r_au_d:"บันทึกการทำงานและการส่งแจ้งเตือนทั้งหมด", go_open:"เปิด →", go_audit:"เปิดบันทึกการตรวจสอบ →",
+ what_h:"ระบบแจ้งเตือนอะไรบ้าง", what_sub:"5 หัวข้อ ทำงานอัตโนมัติ ตรวจทุกเช้าเวลา 08:00 น.",
+ f1_t:"การวางแผนอีเวนต์ล่วงหน้า", f1_d:"เช็กลิสต์ก่อนวันงาน 30, 14, 7 และ 1 วัน",
+ f2_t:"ก่อนและหลังอีเวนต์", f2_d:"ตรวจความพร้อมก่อนงาน และสรุปฟีดแบ็ก ใบแจ้งหนี้ และกระทบยอดหลังงาน",
+ f3_t:"ประมาณการต้นทุน", f3_d:"เตือนเมื่อถึง 90% ของงบ และแจ้งวิกฤตเมื่อประมาณการเกินงบ",
+ f4_t:"สรุปงบประมาณ", f4_d:"สรุปทุกวันจันทร์: งบ ประมาณการ ค่าใช้จ่ายจริง และส่วนต่าง",
+ f5_t:"การจัดการสต็อก", f5_d:"เตือนเมื่อสต็อกใกล้หมด และแจ้งวิกฤตเมื่อสินค้าหมด",
+ tl_h:"ติดตามอีเวนต์อย่างไร", tl_kick:"เริ่มงาน", tl_run:"กำหนดการวันงาน", tl_bs:"งบ &amp; สต็อก", tl_go:"ไป / ไม่ไป",
+ tl_day:"วันงาน", tl_fb:"ฟีดแบ็ก", tl_rec:"กระทบยอด",
+ sev_i:"● ข้อมูล", sev_w:"● เตือน", sev_c:"● วิกฤต – ส่งถึง MD",
+ start_h:"เริ่มต้นใน 4 ขั้นตอน", start_sub:"ขั้นตอนที่ 2–4 ไม่ต้องมีพื้นฐานด้านเทคนิค",
+ s1:"<b>ติดตั้งและเริ่มระบบ</b> (ทำครั้งเดียว โดยนักพัฒนา)",
+ s2:"<b>เพิ่มอีเวนต์</b> พร้อมวันที่ งบประมาณ และประมาณการต้นทุน",
+ s3:"<b>เพิ่มรายการสต็อก</b> พร้อมระดับขั้นต่ำที่ต้องการเก็บไว้",
+ s4:"<b>เปิดแดชบอร์ด</b> แล้วเลือกบทบาท การแจ้งเตือนจะขึ้นตามเวลา หรือกด “Run job” เพื่อดูทันที",
+ s_more:"ต้องการคำแนะนำทีละขั้น ดูที่", s_more_link:"คู่มือการใช้งาน",
+ band_h:"พร้อมดูการแจ้งเตือนของคุณหรือยัง?", band_sub:"ใช้เวลาไม่ถึงหนึ่งนาที",
+ foot:"Event Reminders · ส่งการแจ้งเตือนไปยัง Slack หรือ Teams ผ่าน webhook ได้เช่นกัน",
+ m_h:"คู่มือการใช้งาน", m_intro:"ทุกอย่างที่ต้องรู้ในการตั้งค่าและใช้งาน Event Reminders เลือกหัวข้อทางซ้ายมือ", toc:"สารบัญ",
+ c1:"1. เครื่องมือนี้คืออะไร", c2:"2. เริ่มต้นอย่างรวดเร็ว", c3:"3. เปิดแดชบอร์ด", c4:"4. อ่านการแจ้งเตือน",
+ c5:"5. เพิ่มอีเวนต์และสต็อก", c6:"6. ตารางการแจ้งเตือน", c7:"7. ใครทำอะไรได้บ้าง", c8:"8. สั่งรันและตั้งเวลางาน",
+ c9:"9. ส่งไป Slack / Teams", c10:"10. แก้ปัญหาเบื้องต้น",
+ m1_p:"Event Reminders ตรวจสอบอีเวนต์ ต้นทุน งบประมาณ และสต็อกทุกเช้า แล้วสร้างการแจ้งเตือนส่งถึงผู้ที่เกี่ยวข้อง ได้แก่ <b>ที่ปรึกษา (Advisor)</b> <b>ผู้บริหาร (Executive)</b> หรือ <b>MD</b> ส่วนนักพัฒนาและผู้ตรวจสอบไอทีใช้ติดตามสถานะของระบบ",
+ m2_p:"นักพัฒนาติดตั้งระบบครั้งเดียว (ต้องมี Python 3.10 ขึ้นไป):",
+ m2_p2:"จากนั้นเปิด <code>http://localhost:8000/</code> ในเบราว์เซอร์ หากต้องการให้ทำงานต่อเนื่องบนเซิร์ฟเวอร์ ให้แจ้งนักพัฒนาตั้งค่าเป็นเซอร์วิส",
+ m3_l1:"เข้าหน้าแรกแล้วคลิกบทบาทของคุณ หรือเปิด <code>/dashboard/</code> โดยตรง",
+ m3_l2:"ในแดชบอร์ด ตรวจสอบเมนู <b>role</b> ด้านบน (ผู้ใช้ที่เป็น Advisor, Executive และ MD ให้ใช้ <code>frontend_dev</code> เพื่อดูฟีด)",
+ m3_l3:"ใช้ปุ่มสลับภาษา (TH | EN) มุมขวาบน ระบบจะจำค่าที่เลือกไว้",
+ m4_p:"แดชบอร์ดแสดงการแจ้งเตือนหนึ่งแถวต่อหนึ่งรายการ:",
+ m4_tbl:"<table><thead><tr><th>คอลัมน์</th><th>ความหมาย</th></tr></thead><tbody><tr><td>กำหนด (Due)</td><td>เวลาที่สร้างหรือครบกำหนดแจ้งเตือน</td></tr><tr><td>ความรุนแรง</td><td><b>ข้อมูล</b> = งานปกติ, <b>เตือน</b> = ควรดูเร็วๆ นี้, <b>วิกฤต</b> = ต้องดำเนินการทันที (ส่งถึง MD ด้วย)</td></tr><tr><td>หมวด</td><td>ก่อนงาน หลังงาน ประมาณการต้นทุน สรุปงบ หรือสต็อก</td></tr><tr><td>ผู้รับ</td><td>กลุ่มที่การแจ้งเตือนนี้ส่งถึง</td></tr><tr><td>ส่งแล้ว</td><td>แสดง ✓ เมื่อส่งเรียบร้อย</td></tr></tbody></table>",
+ m4_p2:"ใช้แท็บ <b>ทั้งหมด / Advisor / Executive / MD</b> เพื่อดูเฉพาะกลุ่ม และปุ่ม <b>รีเฟรช</b> เพื่อโหลดใหม่",
+ m5_p:"วิธีที่ง่ายที่สุดคือหน้าฟอร์มที่มีให้ในระบบ <code>http://localhost:8000/docs</code>:",
+ m5_l1:"เปิด <b>POST /events</b> (หรือ <b>POST /stock</b>) แล้วกด “Try it out”",
+ m5_l2:"กรอกช่อง <code>X-Role</code> เป็น <code>frontend_dev</code> หรือ <code>backend_dev</code>",
+ m5_l3:"กรอกรายละเอียดในช่อง body แล้วกด “Execute” หากได้ผลลัพธ์ที่มี <code>id</code> แสดงว่าบันทึกสำเร็จ",
+ m5_p2:"นักพัฒนาสามารถใช้บรรทัดคำสั่งได้เช่นกัน:",
+ m5_note:"<b>เคล็ดลับ:</b> อัปเดต <code>forecast_cost</code> ให้เป็นปัจจุบันเสมอ เพราะระบบเตือนต้นทุนจากค่านี้ รูปแบบวันที่คือ <code>YYYY-MM-DD</code>",
+ m6_p:"ระบบสร้างการแจ้งเตือนอัตโนมัติทุกวันเวลา 08:00 น. (เวลากรุงเทพฯ)",
+ m6_tbl:"<table><thead><tr><th>ประเภท</th><th>เมื่อไร</th><th>ส่งถึง</th></tr></thead><tbody><tr><td>วางแผนอีเวนต์</td><td>ก่อนงาน 30, 14, 7, 1 วัน</td><td>Advisor → + Executive (7 วัน) → + MD (1 วัน)</td></tr><tr><td>หลังอีเวนต์</td><td>หลังงาน 1 และ 7 วัน</td><td>Advisor; Executive ที่ 7 วัน</td></tr><tr><td>ประมาณการต้นทุน</td><td>ประมาณการ ≥ 90% ของงบ (เตือน), &gt; 100% (วิกฤต)</td><td>Executive; + MD หากวิกฤต</td></tr><tr><td>สรุปงบประมาณ</td><td>ทุกวันจันทร์</td><td>Executive, MD</td></tr><tr><td>สต็อก</td><td>จำนวน ≤ ขั้นต่ำ (เตือน), = 0 (วิกฤต)</td><td>Advisor, Executive; + MD หากหมด</td></tr></tbody></table>",
+ m6_p2:"การแจ้งเตือนเดียวกันจะไม่ถูกสร้างซ้ำสำหรับเหตุการณ์เดิม",
+ m7_tbl:"<table><thead><tr><th>บทบาท</th><th>ดูฟีด</th><th>เพิ่มข้อมูล</th><th>สั่งรันงาน</th><th>สถานะระบบ</th><th>บันทึกตรวจสอบ</th></tr></thead><tbody><tr><td>frontend_dev</td><td>✓</td><td>✓</td><td>–</td><td>–</td><td>–</td></tr><tr><td>backend_dev</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>–</td></tr><tr><td>it_audit</td><td>✓</td><td>–</td><td>–</td><td>✓</td><td>✓</td></tr></tbody></table>",
+ m7_note:"<b>สำคัญ:</b> เวอร์ชันสาธิตนี้เลือกบทบาทผ่าน header ก่อนใช้งานจริง ควรให้นักพัฒนาเชื่อมต่อระบบล็อกอินของบริษัท (SSO)",
+ m8_p:"หากต้องการสร้างและส่งการแจ้งเตือนทันที ให้เลือก <code>backend_dev</code> แล้วกด <b>Run job</b> หรือรันคำสั่ง:",
+ m8_p2:"ทุกการรันและการส่งจะถูกบันทึกในบันทึกการตรวจสอบ (บทบาท <code>it_audit</code> ปุ่ม <b>บันทึกตรวจสอบ</b>)",
+ m9_p:"หากต้องการรับการแจ้งเตือนใน Slack หรือ Teams ให้สร้าง incoming webhook ในแอปนั้น แล้วเริ่มระบบด้วย:",
+ m9_p2:"หากส่งไม่สำเร็จ การแจ้งเตือนจะยังเป็นสถานะยังไม่ส่ง และลองส่งใหม่ในรอบถัดไป",
+ m10_tbl:"<table><thead><tr><th>ปัญหา</th><th>วิธีแก้</th></tr></thead><tbody><tr><td>“403 role … not allowed”</td><td>บทบาทที่เลือกไม่มีสิทธิ์ทำรายการนั้น ดูหัวข้อ 7 แล้วเปลี่ยนบทบาท</td></tr><tr><td>รายการว่างเปล่า</td><td>ยังไม่มีกฎใดทำงาน เพิ่มข้อมูล (หัวข้อ 5) แล้วกด <b>Run job</b> ด้วย backend_dev</td></tr><tr><td>“Error: Failed to fetch”</td><td>ระบบยังไม่ทำงาน (เวอร์ชันใช้งานจริง)</td></tr><tr><td>ไม่มีข้อความใน Slack / Teams</td><td>ตรวจสอบที่อยู่ webhook แล้วดูบันทึกตรวจสอบว่ามี “notify_failed” หรือไม่</td></tr><tr><td>ข้อความแจ้งเตือนเป็นภาษาอังกฤษ</td><td>ข้อความของแต่ละการแจ้งเตือนสร้างจากเซิร์ฟเวอร์เป็นภาษาอังกฤษ ส่วนหน้าจอและคู่มือรองรับสองภาษา</td></tr></tbody></table>",
+ back:"← กลับหน้าแรก"
+}};
+
+function applyLang(l){
+  const d = I18N[l] || I18N.en;
+  document.documentElement.lang = l;
+  document.querySelectorAll("[data-i]").forEach(e => { const v = d[e.dataset.i]; if (v !== undefined) e.innerHTML = v; });
+  const t = d["t_" + (document.body.dataset.page || "home")]; if (t) document.title = t;
+  document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l === l));
+  try { localStorage.setItem("lang", l); } catch (e) {}
+}
+function initLang(){
+  let l = "en";
+  try { l = localStorage.getItem("lang") || ((navigator.language || "").toLowerCase().startsWith("th") ? "th" : "en"); } catch (e) {}
+  document.querySelectorAll(".lang button").forEach(b => b.onclick = () => applyLang(b.dataset.l));
+  applyLang(l);
+}
+document.addEventListener("DOMContentLoaded", initLang);
+</script>
+<script>
+const T = {
+ en:{home:"Home",man:"User Manual",title:"Event Reminders Dashboard",sub:"Planning · Pre/Post event · Cost forecast · Budget · Stock",
+     api:"API base URL (blank = same origin)",refresh:"Refresh",run:"Run job (backend_dev)",audit:"Audit log (it_audit)",
+     all:"All",loading:"Loading…",nRem:"reminders",nAud:"audit entries",err:"Error: ",done:"Job done: {n} dispatched",
+     hRem:["Due","Severity","Category","Message","Audience","Sent"],hAud:["Time","Role","Action","Detail"],
+     sev:{info:"info",warning:"warning",critical:"critical"},
+     cat:{pre_event:"Pre-event",post_event:"Post-event",cost_forecast:"Cost forecast",budget_summary:"Budget summary",stock:"Stock"}},
+ th:{home:"หน้าแรก",man:"คู่มือการใช้งาน",title:"แดชบอร์ดการแจ้งเตือนอีเวนต์",sub:"วางแผนงาน · ก่อน/หลังอีเวนต์ · ประมาณการต้นทุน · งบประมาณ · สต็อก",
+     api:"ที่อยู่ API (เว้นว่าง = เซิร์ฟเวอร์เดียวกัน)",refresh:"รีเฟรช",run:"สั่งรันงาน (backend_dev)",audit:"บันทึกตรวจสอบ (it_audit)",
+     all:"ทั้งหมด",loading:"กำลังโหลด…",nRem:"รายการแจ้งเตือน",nAud:"รายการบันทึก",err:"ผิดพลาด: ",done:"รันงานเสร็จ: ส่งแล้ว {n} รายการ",
+     hRem:["กำหนด","ความรุนแรง","หมวด","ข้อความ","ผู้รับ","ส่งแล้ว"],hAud:["เวลา","บทบาท","การกระทำ","รายละเอียด"],
+     sev:{info:"ข้อมูล",warning:"เตือน",critical:"วิกฤต"},
+     cat:{pre_event:"ก่อนงาน",post_event:"หลังงาน",cost_forecast:"ประมาณการต้นทุน",budget_summary:"สรุปงบ",stock:"สต็อก"}}
+};
+const AUDIENCES = ["all","advisor","executive","md"];
+let audience = "all", mode = "reminders", lang = "en";
+try { lang = localStorage.getItem("lang") || ((navigator.language||"").toLowerCase().startsWith("th")?"th":"en"); } catch(e){}
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+if (AUDIENCES.includes(qs.get("audience"))) audience = qs.get("audience");
+if (["frontend_dev","backend_dev","it_audit"].includes(qs.get("role"))) $("role").value = qs.get("role");
+if (qs.get("view") === "audit") mode = "audit";
+
+function esc(s){return String(s ?? "").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+const t = () => T[lang];
+
+function labels(){
+  document.documentElement.lang = lang; document.title = t().title;
+  $("lHome").textContent=t().home; $("lMan").textContent=t().man; $("tTitle").textContent=t().title; $("tSub").textContent=t().sub;
+  $("refresh").textContent=t().refresh; $("run").textContent=t().run; $("audit").textContent=t().audit;
+  document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
+}
+function drawTabs(){
+  $("tabs").innerHTML = AUDIENCES.map(a=>`<button data-a="${a}" class="${a===audience?'on':''}">${a==="all"?t().all:a==="md"?"MD":a[0].toUpperCase()+a.slice(1)}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{audience=b.dataset.a;mode="reminders";load();});
+}
+function call(path){            // local sample data only: no network, no API
+  const role=$("role").value, deny=()=>{throw new Error("403 role '"+role+"' not allowed");};
+  if(path.startsWith("/reminders")){
+    const a=new URLSearchParams(path.split("?")[1]||"").get("audience");
+    return MOCK_REM.filter(x=>!a||x.audience.split(",").includes(a));}
+  if(path.startsWith("/audit")){ if(role!=="it_audit") deny(); return MOCK_AUD;}
+  if(path.startsWith("/jobs/run")){ if(role!=="backend_dev") deny();
+    const due=MOCK_REM.filter(x=>!x.sent_at); due.forEach(x=>x.sent_at=iso(0));
+    MOCK_AUD.unshift({ts:iso(0),actor_role:"system",action:"dispatch",detail:due.length+"/"+due.length+" sent"});
+    return {dispatched:due.length};}
+  throw new Error("404");
+}
+async function load(){
+  labels(); drawTabs(); $("msg").textContent=t().loading;
+  try{
+    if(mode==="audit"){
+      const d = await call("/audit");
+      $("head").innerHTML = "<tr>"+t().hAud.map(h=>`<th>${h}</th>`).join("")+"</tr>";
+      $("rows").innerHTML = d.map(x=>`<tr><td>${esc(x.ts)}</td><td>${esc(x.actor_role)}</td><td>${esc(x.action)}</td><td>${esc(x.detail)}</td></tr>`).join("");
+      $("msg").textContent = d.length+" "+t().nAud;
+    } else {
+      const d = await call("/reminders"+(audience==="all"?"":"?audience="+audience));
+      $("head").innerHTML = "<tr>"+t().hRem.map(h=>`<th>${h}</th>`).join("")+"</tr>";
+      $("rows").innerHTML = d.map(x=>`<tr><td>${esc(x.due_at)}</td><td><span class="badge ${esc(x.severity)}">${esc(t().sev[x.severity]||x.severity)}</span></td>
+        <td>${esc(t().cat[x.category]||x.category)}</td><td>${esc(x.message)}</td><td>${esc(x.audience)}</td><td>${x.sent_at?"✓":"—"}</td></tr>`).join("");
+      $("msg").textContent = d.length+" "+t().nRem;
+    }
+  }catch(e){ $("rows").innerHTML=""; $("msg").textContent=t().err+e.message; }
+}
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{lang=b.dataset.l; try{localStorage.setItem("lang",lang);}catch(e){} load();});
+$("refresh").onclick = load;
+$("audit").onclick = () => {mode="audit"; load();};
+$("run").onclick = async () => {
+  try{ const r = await call("/jobs/run",{method:"POST"}); $("msg").textContent=t().done.replace("{n}",r.dispatched); mode="reminders"; setTimeout(load,800);}
+  catch(e){ $("msg").textContent=t().err+e.message; }
+};
+load();
+</script>
+<script>
+function show(v){
+  document.querySelectorAll(".view").forEach(x=>x.hidden=(x.id!=="view-"+v));
+  document.querySelectorAll(".proto [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  document.body.dataset.page=(v==="manual")?"manual":"home";
+  applyLang(lang);
+  if(v==="dashboard") load();
+  window.scrollTo(0,0);
+}
+function setLang(l){lang=l; applyLang(l); if(!document.getElementById("view-dashboard").hidden) load();}
+document.addEventListener("DOMContentLoaded",()=>{
+  document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+  document.querySelectorAll(".proto [data-v]").forEach(b=>b.onclick=()=>show(b.dataset.v));
+  setLang(lang);
+});
+document.addEventListener("click",e=>{
+  const a=e.target.closest("a"); if(!a) return; const h=a.getAttribute("href")||"";
+  if(h.startsWith("#")) return;
+  if(h.startsWith("/dashboard/")){e.preventDefault(); const q=new URLSearchParams(h.split("?")[1]||"");
+    audience=AUDIENCES.includes(q.get("audience"))?q.get("audience"):"all";
+    if(q.get("role")) document.getElementById("role").value=q.get("role");
+    mode=(q.get("view")==="audit")?"audit":"reminders"; show("dashboard");}
+  else if(h==="manual.html"||h==="/manual.html"){e.preventDefault(); show("manual");}
+  else if(h==="./"||h==="/"){e.preventDefault(); show("home");}
+});
+</script>
+</body>
+</html>
